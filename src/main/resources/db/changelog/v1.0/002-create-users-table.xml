@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.0.xsd">
+
+    <changeSet id="002-create-users-table" author="ruslan">
+        <comment>Create users table</comment>
+        
+        <createTable tableName="users">
+            <column name="id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="fio" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="phone_number" type="VARCHAR(20)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="avatar" type="VARCHAR(500)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="role_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        
+        <addForeignKeyConstraint 
+            baseTableName="users" 
+            baseColumnNames="role_id"
+            constraintName="fk_users_role_id" 
+            referencedTableName="roles"
+            referencedColumnNames="id"
+            onDelete="CASCADE"/>
+            
+        <addUniqueConstraint 
+            tableName="users" 
+            columnNames="phone_number" 
+            constraintName="uk_users_phone_number"/>
+            
+        <createIndex indexName="idx_users_phone_number" tableName="users">
+            <column name="phone_number"/>
+        </createIndex>
+        
+        <createIndex indexName="idx_users_role_id" tableName="users">
+            <column name="role_id"/>
+        </createIndex>
+        
+        <rollback>
+            <dropTable tableName="users"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
